@@ -42,6 +42,25 @@ scoreboard players reset #always_check cauldron_concrete_powder.config
 > ⚡ By default, items are only checked when a player has dropped something, which is the most performant option.
 > When `#always_check` is enabled, items inside water cauldrons are checked every second instead.
 
+### ⏳ Convert concrete powder that reaches the cauldron late
+
+By default, the datapack looks into the cauldrons once, within two seconds after a player drops something.
+Powder that takes longer, because it falls from high or floats down a stream, stays powder.
+
+Run this command once to keep looking every second until every item dropped by a player has landed:
+
+```mcfunction
+scoreboard players set #check_until_landed cauldron_concrete_powder.config 1
+```
+
+To go back to the default behavior, run:
+
+```mcfunction
+scoreboard players reset #check_until_landed cauldron_concrete_powder.config
+```
+
+> ⚡ This costs less than `#always_check`: nothing is checked while no player drops anything.
+
 ## 🔧 Adding Custom Cauldron Recipes
 
 CauldronConcretePowder uses function tags to allow other datapacks to easily add their own "cauldron recipes".<br>

@@ -1,8 +1,16 @@
 
 # ruff: noqa: E501
 # Imports
-import stouputils as stp
-from stewbeet import Advancement, Context, JsonDict, Predicate, set_json_encoder, write_function, write_load_file, write_versioned_function
+from stewbeet import (
+	Advancement,
+	Context,
+	JsonDict,
+	Predicate,
+	set_json_encoder,
+	write_function,
+	write_load_file,
+	write_versioned_function,
+)
 
 
 # Main function is run just before making finalyzing the build process (zip, headers, lang, ...)
@@ -51,6 +59,9 @@ scoreboard players set #inventory_changed {ns}.dropped 1
 # Seek for items in cauldrons
 execute as @e[type=item,predicate={ns}:v{version}/concrete_in_cauldron] if data entity @s Thrower at @s run function #{ns}:signals/dry_concrete
 
+# If configured, check again next second while an item thrown by a player is still falling or floating
+execute if score #check_until_landed {ns}.config matches 1.. as @e[type=item,predicate={ns}:v{version}/not_landed] if data entity @s Thrower run return 1
+
 # Remove loop check
 scoreboard players reset #check {ns}.dropped
 """)
@@ -61,11 +72,15 @@ scoreboard players reset #check {ns}.dropped
 execute as @e[type=item,predicate={ns}:v{version}/concrete_in_cauldron] at @s run function #{ns}:signals/dry_concrete
 """)
 
-	# Write concrete_in_cauldron predicate
-	json_content: JsonDict = {"type": "minecraft:entity_properties","entity": "this","predicate": {"location": {"block": {"blocks": "minecraft:water_cauldron"}}}}
-	predicate = Predicate(json_content)
-	predicate.encoder = lambda x: stp.json_dump(x, max_level=-1)
-	ctx.data[ns].predicates[f"v{version}/concrete_in_cauldron"] = predicate
+	# Write predicates on item entities
+	predicates: JsonDict = {
+		"concrete_in_cauldron": {"location": {"block": {"blocks": "minecraft:water_cauldron"}}},
+		"not_landed": {"flags": {"is_on_ground": False}},
+	}
+	for name, entity in predicates.items():
+		ctx.data[ns].predicates[f"v{version}/{name}"] = set_json_encoder(
+			Predicate({"type": "minecraft:entity_properties", "entity": "this", "predicate": entity}), max_level=-1
+		)
 
 	# Write dry_concrete function
 	colors: list[str] = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"]
