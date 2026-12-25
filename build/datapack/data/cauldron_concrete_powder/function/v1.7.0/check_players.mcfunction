@@ -1,7 +1,7 @@
 
-#> cauldron_concrete_powder:v1.6.1/check_players
+#> cauldron_concrete_powder:v1.7.0/check_players
 #
-# @within	cauldron_concrete_powder:v1.6.1/second
+# @within	cauldron_concrete_powder:v1.7.0/second
 #
 
 # Reset inventory changed flag
